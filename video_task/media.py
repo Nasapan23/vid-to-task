@@ -28,7 +28,15 @@ def executable(name: str) -> str:
                 found = str(candidate)
                 break
     if not found:
-        raise ProcessingError(f"{name} is not available. Add FFmpeg to PATH or set FFMPEG_BIN_DIR in .env, then restart the server.")
+        try:
+            import static_ffmpeg
+
+            static_ffmpeg.add_paths(weak=True)
+            found = shutil.which(name)
+        except (ImportError, OSError):
+            pass
+    if not found:
+        raise ProcessingError(f"{name} is not available. Install the project dependencies, add FFmpeg to PATH, or set FFMPEG_BIN_DIR in .env, then restart the server.")
     return found
 
 

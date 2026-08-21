@@ -7,12 +7,12 @@ import uuid
 from pathlib import Path
 
 import uvicorn
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 
 from .config import Settings
 from .jobs import JobRunner
-from .models import JobView
+from .models import JobMode, JobView
 from .store import JobStore
 
 LOG = logging.getLogger(__name__)
@@ -60,7 +60,7 @@ def job(job_id: str, request: Request) -> dict[str, object]:
 
 
 @APP.post("/api/jobs", status_code=202)
-async def create_job(request: Request, file: UploadFile = File(...)) -> dict[str, object]:
+async def create_job(request: Request, file: UploadFile = File(...), mode: JobMode = Form(JobMode.VIDEO_TASKS)) -> dict[str, object]:
     name = Path(file.filename or "upload.bin").name
     if not name or name == ".":
         raise HTTPException(400, "Choose a valid file.")
@@ -81,8 +81,8 @@ async def create_job(request: Request, file: UploadFile = File(...)) -> dict[str
         raise
     finally:
         await file.close()
-    record = STORE.create(job_id, name, written)
-    RUNNER.submit(job_id, source, directory)
+    record = STORE.create(job_id, name, written, mode)
+    RUNNER.submit(job_id, source, directory, mode)
     return public_job(record, request)
 
 

@@ -99,6 +99,24 @@ def transcript_markdown(transcript: Transcript) -> str:
     return "\n\n".join(f"[{timestamp(group[0].start)}] {words_to_text(group)}" for group in groups) + "\n"
 
 
+def transcript_plain_text(transcript: Transcript) -> str:
+    """Render readable transcript paragraphs without generated timestamps."""
+    if not transcript.words:
+        paragraphs = [item.text.strip() for item in transcript.segments if item.text.strip()]
+        if not paragraphs and transcript.text.strip():
+            paragraphs = [transcript.text.strip()]
+        return "\n\n".join(paragraphs) + "\n"
+    groups: list[list[TimedWord]] = [[transcript.words[0]]]
+    for word in transcript.words[1:]:
+        current, text = groups[-1], words_to_text(groups[-1])
+        gap = word.start - current[-1].end
+        if gap >= 1.15 or (gap >= 0.45 and text.endswith((".", "!", "?"))) or (len(current) >= 85 and text.endswith((".", "!", "?"))):
+            groups.append([word])
+        else:
+            current.append(word)
+    return "\n\n".join(words_to_text(group) for group in groups) + "\n"
+
+
 def generate_tasks(transcript: Transcript, model: str) -> TaskList:
     prompt = "\n".join([
         "Analyze this timestamped transcript and preserve its source language.",

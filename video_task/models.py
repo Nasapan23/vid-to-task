@@ -13,10 +13,16 @@ class JobStatus(StrEnum):
     FAILED = "failed"
 
 
+class JobMode(StrEnum):
+    VIDEO_TASKS = "video_tasks"
+    AUDIO_TRANSCRIPT = "audio_transcript"
+
+
 class JobView(BaseModel):
     id: str
     source_name: str
     source_size: int
+    mode: JobMode = JobMode.VIDEO_TASKS
     status: JobStatus
     stage: str
     progress: int = Field(ge=0, le=100)

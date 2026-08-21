@@ -8,10 +8,15 @@
   </head>
   <body>
     <main>
-      <header><p class="eyebrow">LOCAL VIDEO INTELLIGENCE</p><h1>Turn a recording into work you can act on.</h1><p class="lede">Drop in a meeting, lecture, or walkthrough. Get compact audio, a source-timestamped transcript, and a clear task list.</p></header>
+      <header><p class="eyebrow">LOCAL RECORDING INTELLIGENCE</p><h1>Turn a recording into something useful.</h1><p class="lede">Create an actionable task list from video, or turn audio into a clean transcript without timestamps.</p></header>
       <section class="upload-panel">
-        <form id="upload-form"><input id="file" name="file" type="file" accept="video/*,audio/*,.mkv,.webm" hidden />
-          <label id="drop-zone" for="file"><span class="drop-icon">↓</span><strong>Drop a video here</strong><span>or choose a file from your computer</span><small id="file-name">Files stay on this machine; only transcription audio and transcript text go to OpenAI.</small></label>
+        <form id="upload-form">
+          <fieldset class="mode-picker" aria-label="Processing mode">
+            <label><input type="radio" name="mode" value="video_tasks" checked /><span><strong>Video → tasks</strong><small>Timestamped transcript and action items</small></span></label>
+            <label><input type="radio" name="mode" value="audio_transcript" /><span><strong>Audio → transcript</strong><small>Readable text, to-dos, and decisions</small></span></label>
+          </fieldset>
+          <input id="file" name="file" type="file" accept="video/*,audio/*,.mkv,.webm" hidden />
+          <label id="drop-zone" for="file"><span class="drop-icon">↓</span><strong id="drop-title">Drop a video here</strong><span>or choose a file from your computer</span><small id="file-name">Files stay on this machine; only transcription audio and transcript text go to OpenAI.</small></label>
           <button id="submit" type="submit" disabled>Analyze video</button>
         </form>
       </section>
